@@ -1,0 +1,8 @@
+{
+  "name": "Morocco Learning Platform",
+  "description": "A comprehensive e-learning platform for Moroccan accounting, business administration, and entrepreneurship, designed for OFPPT and university students.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
