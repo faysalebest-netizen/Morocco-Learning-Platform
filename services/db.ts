@@ -1,5 +1,5 @@
 
-import { Course, Category, User, UserRole, Progress, Section, Lesson } from '../types';
+import { Course, Category, User, UserRole, Progress, Section, Lesson, ForumThread, ForumComment } from '../types';
 
 const STORAGE_KEY = 'morocco_learning_db';
 
@@ -8,6 +8,8 @@ interface DBState {
   courses: Course[];
   categories: Category[];
   progress: Progress[];
+  forumThreads: ForumThread[];
+  forumComments: ForumComment[];
   currentUser: User | null;
 }
 
@@ -99,6 +101,28 @@ class DB {
         courses: INITIAL_COURSES,
         categories: INITIAL_CATEGORIES,
         progress: [],
+        forumThreads: [
+          { 
+            id: 't1', 
+            courseId: 'course1', 
+            userId: 'student1', 
+            userName: 'Mohamed Ali', 
+            title: 'Question sur la TVA de 20%', 
+            content: 'Est-ce que le taux de 20% s\'applique à tous les types de services au Maroc ?',
+            createdAt: Date.now() - 86400000 
+          }
+        ],
+        forumComments: [
+          {
+            id: 'c1',
+            threadId: 't1',
+            userId: 'admin1',
+            userName: 'Admin Morocco',
+            userRole: UserRole.ADMIN,
+            content: 'Le taux normal est effectivement de 20%, mais il existe des taux réduits (7%, 10%, 14%) pour certains produits et services spécifiques.',
+            createdAt: Date.now() - 43200000
+          }
+        ],
         currentUser: null
       };
       this.save();
@@ -163,6 +187,27 @@ class DB {
     prog.updatedAt = Date.now();
     this.save();
     return prog;
+  }
+
+  // --- Forum ---
+  getThreadsByCourse(courseId: string) {
+    return this.state.forumThreads.filter(t => t.courseId === courseId).sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  getCommentsByThread(threadId: string) {
+    return this.state.forumComments.filter(c => c.threadId === threadId).sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  createThread(thread: ForumThread) {
+    this.state.forumThreads.push(thread);
+    this.save();
+    return thread;
+  }
+
+  createComment(comment: ForumComment) {
+    this.state.forumComments.push(comment);
+    this.save();
+    return comment;
   }
 
   getUsers() { return this.state.users; }

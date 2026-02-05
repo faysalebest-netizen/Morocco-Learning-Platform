@@ -1,7 +1,8 @@
 
-import React from 'react';
-import { Check, Star, Users, Clock, Languages, ChevronDown, PlayCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Star, Users, Clock, Languages, ChevronDown, PlayCircle, MessageSquare, BookOpen } from 'lucide-react';
 import { Course, User } from '../types';
+import Forum from '../components/Forum';
 
 interface CourseDetailProps {
   course: Course;
@@ -11,6 +12,8 @@ interface CourseDetailProps {
 }
 
 const CourseDetail: React.FC<CourseDetailProps> = ({ course, user, onEnroll, onNavigate }) => {
+  const [activeTab, setActiveTab] = useState<'overview' | 'curriculum' | 'forum'>('overview');
+
   const totalLessons = course.sections.reduce((acc, sec) => acc + sec.lessons.length, 0);
   const totalDuration = course.sections.reduce((acc, sec) => 
     acc + sec.lessons.reduce((lAcc, l) => lAcc + l.duration, 0), 0
@@ -79,76 +82,111 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ course, user, onEnroll, onN
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 mt-12 grid md:grid-cols-3 gap-12">
-        <div className="md:col-span-2">
-          {/* What you'll learn */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-8 mb-10">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">What you'll learn</h2>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {[
-                "Understand the Moroccan Plan Comptable (PCM)",
-                "Master Journal Entries and Ledger",
-                "Understand VAT (TVA) mechanisms in Morocco",
-                "Learn to prepare Bilan and CPC",
-                "Apply analytical accounting methods",
-                "Prepare for OFPPT / TSGE exams"
-              ].map((item, i) => (
-                <div key={i} className="flex items-start">
-                  <Check className="w-5 h-5 text-emerald-600 mr-3 mt-0.5 flex-shrink-0" />
-                  <span className="text-slate-600 text-sm leading-relaxed">{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 mt-8">
+        {/* Navigation Tabs */}
+        <div className="flex border-b border-slate-200 mb-10 overflow-x-auto bg-white rounded-t-xl px-4">
+          <button 
+            onClick={() => setActiveTab('overview')}
+            className={`px-6 py-4 font-bold text-sm border-b-2 transition-colors whitespace-nowrap flex items-center ${activeTab === 'overview' ? 'border-emerald-600 text-emerald-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+          >
+            <BookOpen className="w-4 h-4 mr-2" /> Overview
+          </button>
+          <button 
+            onClick={() => setActiveTab('curriculum')}
+            className={`px-6 py-4 font-bold text-sm border-b-2 transition-colors whitespace-nowrap flex items-center ${activeTab === 'curriculum' ? 'border-emerald-600 text-emerald-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+          >
+            <PlayCircle className="w-4 h-4 mr-2" /> Curriculum
+          </button>
+          <button 
+            onClick={() => setActiveTab('forum')}
+            className={`px-6 py-4 font-bold text-sm border-b-2 transition-colors whitespace-nowrap flex items-center ${activeTab === 'forum' ? 'border-emerald-600 text-emerald-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+          >
+            <MessageSquare className="w-4 h-4 mr-2" /> Discussion
+          </button>
+        </div>
 
-          {/* Curriculum */}
-          <div className="mb-10">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">Course Content</h2>
-            <div className="space-y-3">
-              {course.sections.map((section) => (
-                <div key={section.id} className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                  <div className="bg-slate-50 px-6 py-4 flex items-center justify-between">
-                    <h3 className="font-bold text-slate-800">{section.title}</h3>
-                    <span className="text-xs text-slate-500">{section.lessons.length} lectures</span>
-                  </div>
-                  <div className="divide-y divide-slate-100">
-                    {section.lessons.map((lesson) => (
-                      <div key={lesson.id} className="px-6 py-4 flex items-center hover:bg-slate-50 transition-colors">
-                        <PlayCircle className="w-4 h-4 mr-4 text-slate-400" />
-                        <span className="text-slate-700 text-sm flex-1">{lesson.title}</span>
-                        <span className="text-xs text-slate-400">{lesson.duration}m</span>
+        <div className="grid md:grid-cols-3 gap-12">
+          <div className="md:col-span-2">
+            {activeTab === 'overview' && (
+              <div className="animate-in fade-in duration-500">
+                {/* What you'll learn */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-8 mb-10">
+                  <h2 className="text-2xl font-bold text-slate-900 mb-6">What you'll learn</h2>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {[
+                      "Understand the Moroccan Plan Comptable (PCM)",
+                      "Master Journal Entries and Ledger",
+                      "Understand VAT (TVA) mechanisms in Morocco",
+                      "Learn to prepare Bilan and CPC",
+                      "Apply analytical accounting methods",
+                      "Prepare for OFPPT / TSGE exams"
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-start">
+                        <Check className="w-5 h-5 text-emerald-600 mr-3 mt-0.5 flex-shrink-0" />
+                        <span className="text-slate-600 text-sm leading-relaxed">{item}</span>
                       </div>
                     ))}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Instructor */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-8">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">Instructor</h2>
-            <div className="flex items-center space-x-6">
-              <img src="https://picsum.photos/seed/instr/100/100" className="w-20 h-20 rounded-full object-cover" alt="Instructor" />
-              <div>
-                <h4 className="font-bold text-xl text-emerald-700 mb-1">{course.instructor}</h4>
-                <p className="text-slate-500 text-sm mb-4">Senior Consultant & Educational Expert</p>
-                <div className="flex space-x-4">
-                  <div className="flex items-center text-xs text-slate-400">
-                    <Star className="w-3.5 h-3.5 mr-1 fill-amber-500 text-amber-500" />
-                    <span>4.9 Instructor Rating</span>
+                {/* Instructor */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-8">
+                  <h2 className="text-2xl font-bold text-slate-900 mb-6">Instructor</h2>
+                  <div className="flex items-center space-x-6">
+                    <img src="https://picsum.photos/seed/instr/100/100" className="w-20 h-20 rounded-full object-cover" alt="Instructor" />
+                    <div>
+                      <h4 className="font-bold text-xl text-emerald-700 mb-1">{course.instructor}</h4>
+                      <p className="text-slate-500 text-sm mb-4">Senior Consultant & Educational Expert</p>
+                      <div className="flex space-x-4">
+                        <div className="flex items-center text-xs text-slate-400">
+                          <Star className="w-3.5 h-3.5 mr-1 fill-amber-500 text-amber-500" />
+                          <span>4.9 Instructor Rating</span>
+                        </div>
+                        <div className="flex items-center text-xs text-slate-400">
+                          <Users className="w-3.5 h-3.5 mr-1" />
+                          <span>1,500 Students</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center text-xs text-slate-400">
-                    <Users className="w-3.5 h-3.5 mr-1" />
-                    <span>1,500 Students</span>
-                  </div>
+                  <p className="mt-6 text-slate-600 text-sm leading-relaxed">
+                    With over 15 years of experience in the Moroccan financial sector, 
+                    {course.instructor} provides high-quality education tailored to the local business environment.
+                  </p>
                 </div>
               </div>
-            </div>
-            <p className="mt-6 text-slate-600 text-sm leading-relaxed">
-              With over 15 years of experience in the Moroccan financial sector, 
-              {course.instructor} provides high-quality education tailored to the local business environment.
-            </p>
+            )}
+
+            {activeTab === 'curriculum' && (
+              <div className="space-y-3 animate-in fade-in duration-500">
+                <h2 className="text-2xl font-bold text-slate-900 mb-6">Course Content</h2>
+                {course.sections.map((section) => (
+                  <div key={section.id} className="border border-slate-200 rounded-xl overflow-hidden bg-white">
+                    <div className="bg-slate-50 px-6 py-4 flex items-center justify-between">
+                      <h3 className="font-bold text-slate-800">{section.title}</h3>
+                      <span className="text-xs text-slate-500">{section.lessons.length} lectures</span>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {section.lessons.map((lesson) => (
+                        <div key={lesson.id} className="px-6 py-4 flex items-center hover:bg-slate-50 transition-colors">
+                          <PlayCircle className="w-4 h-4 mr-4 text-slate-400" />
+                          <span className="text-slate-700 text-sm flex-1">{lesson.title}</span>
+                          <span className="text-xs text-slate-400">{lesson.duration}m</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'forum' && (
+              <Forum 
+                courseId={course.id} 
+                user={user} 
+                onNavigateLogin={() => onNavigate('login')} 
+              />
+            )}
           </div>
         </div>
       </div>

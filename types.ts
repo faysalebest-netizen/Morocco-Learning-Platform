@@ -60,3 +60,23 @@ export interface Progress {
   lastAccessedLessonId?: string;
   updatedAt: number;
 }
+
+export interface ForumThread {
+  id: string;
+  courseId: string;
+  userId: string;
+  userName: string;
+  title: string;
+  content: string;
+  createdAt: number;
+}
+
+export interface ForumComment {
+  id: string;
+  threadId: string;
+  userId: string;
+  userName: string;
+  userRole: UserRole;
+  content: string;
+  createdAt: number;
+}
