@@ -13,6 +13,7 @@ import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import CourseEditor from './pages/admin/CourseEditor';
+import Profile from './pages/Profile';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<string>('home');
@@ -146,6 +147,15 @@ const App: React.FC = () => {
             allProgress={allProgress} 
             onCourseClick={handleCourseClick}
             onResumeLesson={handleLessonView}
+          />
+        ) : null;
+      case 'profile':
+        return user ? (
+          <Profile 
+            user={user} 
+            courses={courses} 
+            allProgress={allProgress} 
+            onNavigate={navigate} 
           />
         ) : null;
       case 'login':

@@ -53,9 +53,15 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage
                     Admin
                   </button>
                 )}
-                <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center border border-emerald-200">
-                  <UserIcon className="h-5 w-5 text-emerald-700" />
-                </div>
+                <button 
+                  onClick={() => onNavigate('profile')}
+                  className={`flex items-center space-x-2 px-2 py-1 rounded-lg transition-colors ${currentPage === 'profile' ? 'bg-emerald-50 text-emerald-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                >
+                  <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center border border-emerald-200">
+                    <UserIcon className="h-5 w-5 text-emerald-700" />
+                  </div>
+                  <span className="text-sm font-medium hidden lg:block">{user.name}</span>
+                </button>
                 <button 
                   onClick={onLogout}
                   className="p-2 text-gray-400 hover:text-red-500 transition-colors"
@@ -111,6 +117,12 @@ const Navbar: React.FC<NavbarProps> = ({ user, onLogout, onNavigate, currentPage
                   className="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-600"
                 >
                   {user.role === UserRole.ADMIN ? 'Admin Dashboard' : 'My Dashboard'}
+                </button>
+                <button 
+                  onClick={() => { onNavigate('profile'); setIsOpen(false); }}
+                  className="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-600"
+                >
+                  My Profile
                 </button>
                 <button 
                   onClick={() => { onLogout(); setIsOpen(false); }}
