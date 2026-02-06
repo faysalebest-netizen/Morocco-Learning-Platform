@@ -9,9 +9,12 @@ interface HomeProps {
   featuredCourses: Course[];
   onCourseClick: (id: string) => void;
   onNavigate: (page: string) => void;
+  // Added translation function prop
+  t: (path: string) => string;
 }
 
-const Home: React.FC<HomeProps> = ({ categories, featuredCourses, onCourseClick, onNavigate }) => {
+// Added t to the destructured props
+const Home: React.FC<HomeProps> = ({ categories, featuredCourses, onCourseClick, onNavigate, t }) => {
   return (
     <div className="animate-in fade-in duration-500">
       {/* Hero Section */}
@@ -27,19 +30,21 @@ const Home: React.FC<HomeProps> = ({ categories, featuredCourses, onCourseClick,
         <div className="max-w-7xl mx-auto relative z-10 grid md:grid-cols-2 gap-12 items-center">
           <div>
             <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
-              Invest in your <br/>
-              <span className="text-emerald-400">Moroccan Career</span>
+              {t('home.heroTitle').split(' ').map((word, i, arr) => (
+                <React.Fragment key={i}>
+                  {i === arr.length - 2 ? <><br/>{word} </> : word + ' '}
+                </React.Fragment>
+              ))}
             </h1>
             <p className="text-lg md:text-xl text-emerald-100/80 mb-8 max-w-lg">
-              Specialized courses in Accounting, Entrepreneurship, and Business 
-              following the Moroccan educational models (OFPPT & University).
+              {t('home.heroSub')}
             </p>
             <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
               <button 
                 onClick={() => onNavigate('catalog')}
                 className="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold py-4 px-8 rounded-lg transition-all transform hover:scale-105 shadow-xl"
               >
-                Browse Catalog
+                {t('home.browse')}
               </button>
               <button 
                 onClick={() => onNavigate('catalog')}
@@ -76,7 +81,7 @@ const Home: React.FC<HomeProps> = ({ categories, featuredCourses, onCourseClick,
         <div className="max-w-7xl mx-auto">
           <div className="flex items-end justify-between mb-10">
             <div>
-              <h2 className="text-3xl font-bold text-slate-900 mb-2">Top Categories</h2>
+              <h2 className="text-3xl font-bold text-slate-900 mb-2">{t('home.topCategories')}</h2>
               <p className="text-slate-500">Explore courses by your field of interest</p>
             </div>
             <button className="text-emerald-600 font-bold flex items-center hover:underline">
@@ -103,7 +108,7 @@ const Home: React.FC<HomeProps> = ({ categories, featuredCourses, onCourseClick,
       {/* Featured Courses */}
       <section className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold text-slate-900 mb-10 text-center">Featured Courses</h2>
+          <h2 className="text-3xl font-bold text-slate-900 mb-10 text-center">{t('home.featured')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {featuredCourses.map((course) => (
               <CourseCard key={course.id} course={course} onClick={onCourseClick} />

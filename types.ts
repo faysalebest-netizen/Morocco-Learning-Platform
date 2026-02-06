@@ -4,6 +4,8 @@ export enum UserRole {
   STUDENT = 'STUDENT'
 }
 
+export type LanguageCode = 'en' | 'fr' | 'ar';
+
 export interface User {
   id: string;
   name: string;
@@ -51,6 +53,8 @@ export interface Course {
   sections: Section[];
   rating: number;
   studentsCount: number;
+  price?: number;
+  currency?: 'MAD' | 'USD';
 }
 
 export interface Progress {

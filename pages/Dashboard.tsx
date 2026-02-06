@@ -9,9 +9,12 @@ interface DashboardProps {
   allProgress: Progress[];
   onCourseClick: (id: string) => void;
   onResumeLesson: (courseId: string) => void;
+  // Added translation function prop
+  t: (path: string) => string;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ user, courses, allProgress, onCourseClick, onResumeLesson }) => {
+// Added t to the destructured props
+const Dashboard: React.FC<DashboardProps> = ({ user, courses, allProgress, onCourseClick, onResumeLesson, t }) => {
   const enrolledProgress = allProgress.filter(p => p.userId === user.id);
   const enrolledCourses = courses.filter(c => enrolledProgress.some(p => p.courseId === c.id));
   
@@ -74,7 +77,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, courses, allProgress, onCou
       <div className="grid lg:grid-cols-3 gap-12">
         {/* Course List */}
         <div className="lg:col-span-2 space-y-6">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Your Courses</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">{t('nav.dashboard')}</h2>
           {enrolledCourses.length > 0 ? (
             enrolledCourses.map(course => {
               const progress = enrolledProgress.find(p => p.courseId === course.id);
@@ -95,7 +98,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, courses, allProgress, onCou
                     
                     <div className="mb-4">
                       <div className="flex justify-between text-xs font-bold mb-1">
-                        <span className="text-slate-600">{percent}% Complete</span>
+                        <span className="text-slate-600">{percent}% {t('common.completed')}</span>
                         <span className="text-slate-400">{completedCount}/{totalLessons} Lessons</span>
                       </div>
                       <div className="w-full bg-slate-100 h-2 rounded-full">

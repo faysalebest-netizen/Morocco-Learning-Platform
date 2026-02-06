@@ -9,9 +9,12 @@ interface CourseDetailProps {
   user: User | null;
   onEnroll: (courseId: string) => void;
   onNavigate: (page: string) => void;
+  // Added translation function prop
+  t: (path: string) => string;
 }
 
-const CourseDetail: React.FC<CourseDetailProps> = ({ course, user, onEnroll, onNavigate }) => {
+// Added t to the destructured props
+const CourseDetail: React.FC<CourseDetailProps> = ({ course, user, onEnroll, onNavigate, t }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'curriculum' | 'forum'>('overview');
 
   const totalLessons = course.sections.reduce((acc, sec) => acc + sec.lessons.length, 0);
@@ -54,12 +57,12 @@ const CourseDetail: React.FC<CourseDetailProps> = ({ course, user, onEnroll, onN
               className="w-full h-48 object-cover rounded-xl mb-6 shadow-sm" 
               alt={course.title}
             />
-            <div className="text-3xl font-bold mb-6 text-emerald-700">Free Course</div>
+            <div className="text-3xl font-bold mb-6 text-emerald-700">{t('common.free')} Course</div>
             <button 
               onClick={() => user ? onEnroll(course.id) : onNavigate('login')}
               className="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-600/20 mb-4"
             >
-              Enroll Now
+              {t('common.enroll')}
             </button>
             <p className="text-center text-xs text-slate-400 mb-6">Full lifetime access & Certification</p>
             

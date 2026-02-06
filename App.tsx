@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-// Added missing BookOpen import
 import { BookOpen } from 'lucide-react';
 import { db } from './services/db';
-import { User, Course, Category, UserRole, Progress } from './types';
+import { User, Course, Category, UserRole, Progress, LanguageCode } from './types';
+import { translations } from './services/translations';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Catalog from './pages/Catalog';
@@ -17,6 +17,7 @@ import Profile from './pages/Profile';
 
 const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<string>('home');
+  const [currentLang, setCurrentLang] = useState<LanguageCode>('en');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [user, setUser] = useState<User | null>(db.getCurrentUser());
@@ -24,15 +25,28 @@ const App: React.FC = () => {
   const [categories] = useState<Category[]>(db.getCategories());
   const [allProgress, setAllProgress] = useState<Progress[]>(db.getAllProgress());
 
-  // Handle back button for history (mock)
+  // Translation helper
+  const t = (path: string) => {
+    const keys = path.split('.');
+    let result = translations[currentLang];
+    for (const key of keys) {
+      result = result?.[key];
+    }
+    return result || path;
+  };
+
   useEffect(() => {
+    // Handle RTL for Arabic
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = currentLang;
+    
     const handlePopState = () => {
       const hash = window.location.hash.replace('#', '') || 'home';
       setCurrentPage(hash);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [currentLang]);
 
   const navigate = (page: string) => {
     setCurrentPage(page);
@@ -61,7 +75,7 @@ const App: React.FC = () => {
 
   const handleEnroll = (courseId: string) => {
     if (user) {
-      db.markLessonComplete(user.id, courseId, 'l1'); // Simulate starting
+      db.markLessonComplete(user.id, courseId, 'l1');
       setAllProgress(db.getAllProgress());
       navigate('dashboard');
     }
@@ -103,6 +117,7 @@ const App: React.FC = () => {
             featuredCourses={courses.filter(c => c.published).slice(0, 4)} 
             onCourseClick={handleCourseClick}
             onNavigate={navigate}
+            t={t}
           />
         );
       case 'catalog':
@@ -111,6 +126,8 @@ const App: React.FC = () => {
             courses={courses.filter(c => c.published)} 
             categories={categories} 
             onCourseClick={handleCourseClick} 
+            t={t}
+            lang={currentLang}
           />
         );
       case 'course-detail':
@@ -121,6 +138,7 @@ const App: React.FC = () => {
             user={user} 
             onEnroll={handleEnroll} 
             onNavigate={navigate} 
+            t={t}
           />
         ) : null;
       case 'lesson-view':
@@ -147,6 +165,7 @@ const App: React.FC = () => {
             allProgress={allProgress} 
             onCourseClick={handleCourseClick}
             onResumeLesson={handleLessonView}
+            t={t}
           />
         ) : null;
       case 'profile':
@@ -156,6 +175,7 @@ const App: React.FC = () => {
             courses={courses} 
             allProgress={allProgress} 
             onNavigate={navigate} 
+            t={t}
           />
         ) : null;
       case 'login':
@@ -171,6 +191,8 @@ const App: React.FC = () => {
             onCourseDelete={handleDeleteCourse}
             onCourseTogglePublish={handleTogglePublish}
             onCreateCourse={() => { setEditingCourse(null); navigate('course-edit'); }}
+            t={t}
+            lang={currentLang}
           />
         ) : null;
       case 'course-edit':
@@ -180,10 +202,11 @@ const App: React.FC = () => {
             categories={categories} 
             onSave={handleSaveCourse} 
             onCancel={() => navigate('admin')} 
+            t={t}
           />
         ) : null;
       default:
-        return <Home categories={categories} featuredCourses={courses.slice(0, 4)} onCourseClick={handleCourseClick} onNavigate={navigate} />;
+        return <Home categories={categories} featuredCourses={courses.slice(0, 4)} onCourseClick={handleCourseClick} onNavigate={navigate} t={t} />;
     }
   };
 
@@ -191,7 +214,17 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {showNavbar && <Navbar user={user} onLogout={handleLogout} onNavigate={navigate} currentPage={currentPage} />}
+      {showNavbar && (
+        <Navbar 
+          user={user} 
+          onLogout={handleLogout} 
+          onNavigate={navigate} 
+          currentPage={currentPage} 
+          currentLang={currentLang}
+          onLangChange={setCurrentLang}
+          t={t}
+        />
+      )}
       <main className="flex-1">
         {renderPage()}
       </main>
@@ -200,7 +233,7 @@ const App: React.FC = () => {
           <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-12">
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center text-white mb-6">
-                <BookOpen className="w-8 h-8 text-emerald-500 mr-2" />
+                <BookOpen className={`w-8 h-8 text-emerald-500 ${currentLang === 'ar' ? 'ml-2' : 'mr-2'}`} />
                 <span className="text-xl font-bold">MoroccoEdu</span>
               </div>
               <p className="max-w-xs text-sm leading-relaxed mb-6">
@@ -208,30 +241,9 @@ const App: React.FC = () => {
                 Supporting students and entrepreneurs across the Kingdom.
               </p>
             </div>
-            <div>
-              <h4 className="text-white font-bold mb-6">Company</h4>
-              <ul className="space-y-4 text-sm">
-                <li><button className="hover:text-white transition-colors">About Us</button></li>
-                <li><button className="hover:text-white transition-colors">Careers</button></li>
-                <li><button className="hover:text-white transition-colors">Contact</button></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-white font-bold mb-6">Support</h4>
-              <ul className="space-y-4 text-sm">
-                <li><button className="hover:text-white transition-colors">Help Center</button></li>
-                <li><button className="hover:text-white transition-colors">Terms of Service</button></li>
-                <li><button className="hover:text-white transition-colors">Privacy Policy</button></li>
-              </ul>
-            </div>
           </div>
           <div className="max-w-7xl mx-auto border-t border-slate-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center text-xs">
             <p>© 2024 MoroccoEdu. All rights reserved.</p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
-              <button className="hover:text-white">Facebook</button>
-              <button className="hover:text-white">LinkedIn</button>
-              <button className="hover:text-white">Twitter</button>
-            </div>
           </div>
         </footer>
       )}
